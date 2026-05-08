@@ -151,23 +151,25 @@ export default function LoginPage() {
             <LoginForm />
           </Suspense>
 
-          <div className="mt-8 rounded-lg bg-muted/50 p-3">
-            <p className="text-center text-xs font-medium text-muted-foreground mb-2">
-              Tài khoản demo
-            </p>
-            <div className="space-y-1 text-center text-xs text-muted-foreground">
-              <p>
-                <span className="font-medium text-foreground/70">Admin:</span>{' '}
-                <code className="rounded bg-muted px-1 py-0.5 text-[11px]">admin@salarymm.com</code>{' '}
-                / admin123
+          {process.env.NEXT_PUBLIC_SHOW_DEMO_CREDENTIALS === 'true' && (
+            <div className="mt-8 rounded-lg bg-muted/50 p-3">
+              <p className="text-center text-xs font-medium text-muted-foreground mb-2">
+                Tài khoản demo
               </p>
-              <p>
-                <span className="font-medium text-foreground/70">Employee:</span>{' '}
-                <code className="rounded bg-muted px-1 py-0.5 text-[11px]">nguyenvana@salarymm.com</code>{' '}
-                / employee123
-              </p>
+              <div className="space-y-1 text-center text-xs text-muted-foreground">
+                <p>
+                  <span className="font-medium text-foreground/70">Admin:</span>{' '}
+                  <code className="rounded bg-muted px-1 py-0.5 text-[11px]">admin@salarymm.com</code>{' '}
+                  / admin123
+                </p>
+                <p>
+                  <span className="font-medium text-foreground/70">Employee:</span>{' '}
+                  <code className="rounded bg-muted px-1 py-0.5 text-[11px]">nguyenvana@salarymm.com</code>{' '}
+                  / employee123
+                </p>
+              </div>
             </div>
-          </div>
+          )}
         </CardContent>
       </Card>
     </div>

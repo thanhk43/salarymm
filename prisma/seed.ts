@@ -266,33 +266,39 @@ async function main() {
       },
     })
 
-    // Create allowances
-    await Promise.all([
-      prisma.allowance.create({
-        data: {
-          employeeId: employee.id,
-          type: 'lunch',
-          amount: 730000,
-          description: 'Phụ cấp ăn trưa',
-        },
-      }),
-      prisma.allowance.create({
-        data: {
-          employeeId: employee.id,
-          type: 'transport',
-          amount: 500000,
-          description: 'Phụ cấp xăng xe',
-        },
-      }),
-      prisma.allowance.create({
-        data: {
-          employeeId: employee.id,
-          type: 'phone',
-          amount: 200000,
-          description: 'Phụ cấp điện thoại',
-        },
-      }),
-    ])
+    // Create allowances (skip if already exist for this employee)
+    const existingAllowances = await prisma.allowance.count({
+      where: { employeeId: employee.id },
+    })
+
+    if (existingAllowances === 0) {
+      await Promise.all([
+        prisma.allowance.create({
+          data: {
+            employeeId: employee.id,
+            type: 'lunch',
+            amount: 730000,
+            description: 'Phụ cấp ăn trưa',
+          },
+        }),
+        prisma.allowance.create({
+          data: {
+            employeeId: employee.id,
+            type: 'transport',
+            amount: 500000,
+            description: 'Phụ cấp xăng xe',
+          },
+        }),
+        prisma.allowance.create({
+          data: {
+            employeeId: employee.id,
+            type: 'phone',
+            amount: 200000,
+            description: 'Phụ cấp điện thoại',
+          },
+        }),
+      ])
+    }
 
     console.log(`Created employee: ${emp.fullName}`)
   }

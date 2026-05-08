@@ -119,8 +119,6 @@ export async function GET() {
     .sort((a, b) => b.totalSalary - a.totalSalary)
 
     // Get recent payroll summary
-    const currentMonth = new Date().getMonth() + 1
-    const currentYear = new Date().getFullYear()
     const recentPayrolls = await prisma.payroll.groupBy({
       by: ['month', 'year', 'status'],
       _sum: { netSalary: true },

@@ -9,6 +9,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Button } from '@/components/ui/button'
+import { formatCurrency, formatCompactCurrency, formatDate } from '@/lib/format'
+import { bonusTypeLabels } from '@/lib/constants'
 
 interface DashboardData {
   stats: {
@@ -53,33 +55,6 @@ interface DashboardData {
   }[]
 }
 
-function formatCurrency(value: number): string {
-  if (value >= 1000000000) {
-    return `${(value / 1000000000).toFixed(1)}B`
-  }
-  if (value >= 1000000) {
-    return `${(value / 1000000).toFixed(0)}M`
-  }
-  return new Intl.NumberFormat('vi-VN').format(value)
-}
-
-function formatFullCurrency(value: number): string {
-  return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(value)
-}
-
-function formatDate(dateString: string): string {
-  return new Date(dateString).toLocaleDateString('vi-VN')
-}
-
-const bonusTypeLabels: Record<string, string> = {
-  MONTHLY: 'Hàng tháng',
-  QUARTERLY: 'Quý',
-  ANNUAL: 'Năm',
-  TET: 'Tết',
-  PROJECT: 'Dự án',
-  PERFORMANCE: 'Hiệu suất',
-  OTHER: 'Khác',
-}
 
 export default function DashboardPage() {
   const { data: session } = useSession()
@@ -175,7 +150,7 @@ export default function DashboardPage() {
           </CardHeader>
           <CardContent>
             <div className="text-3xl font-bold tracking-tight tabular-nums">
-              {formatCurrency(data?.stats.totalSalaryExpenses || 0)}
+              {formatCompactCurrency(data?.stats.totalSalaryExpenses || 0)}
             </div>
             <p className="mt-1 text-xs text-muted-foreground">VNĐ / tháng</p>
           </CardContent>
@@ -282,7 +257,7 @@ export default function DashboardPage() {
                       <div className="flex items-center justify-between text-sm">
                         <span className="font-medium">{dept.department}</span>
                         <span className="font-mono text-muted-foreground">
-                          {formatCurrency(dept.totalSalary)} ({dept.employeeCount} NV)
+                          {formatCompactCurrency(dept.totalSalary)} ({dept.employeeCount} NV)
                         </span>
                       </div>
                       <div className="h-3 w-full overflow-hidden rounded-full bg-primary/10">
@@ -292,7 +267,7 @@ export default function DashboardPage() {
                         />
                       </div>
                       <p className="text-xs text-muted-foreground">
-                        TB: {formatFullCurrency(dept.avgSalary)}/người
+                        TB: {formatCurrency(dept.avgSalary)}/người
                       </p>
                     </div>
                   )
@@ -379,7 +354,7 @@ export default function DashboardPage() {
                     </div>
                     <div className="text-right">
                       <Badge variant="secondary">{bonusTypeLabels[bonus.type] || bonus.type}</Badge>
-                      <p className="mt-1 font-mono text-sm font-medium">{formatFullCurrency(Number(bonus.amount))}</p>
+                      <p className="mt-1 font-mono text-sm font-medium">{formatCurrency(Number(bonus.amount))}</p>
                     </div>
                   </div>
                 ))}

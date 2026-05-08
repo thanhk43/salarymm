@@ -25,83 +25,13 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Label } from '@/components/ui/label'
+import { formatCurrency } from '@/lib/format'
+import { bonusTypeLabels, allowanceTypeLabels, payrollStatusLabels } from '@/lib/constants'
+import type { Payroll, PaginatedResponse } from '@/types'
 
-interface BonusDetail {
-  type: string
-  amount: string
-  reason: string
-}
+type PayrollResponse = PaginatedResponse<Payroll>
 
-interface AllowanceDetail {
-  type: string
-  amount: string
-}
-
-interface Payroll {
-  id: string
-  month: number
-  year: number
-  status: 'DRAFT' | 'CONFIRMED' | 'PAID'
-  baseSalary: string
-  totalAllowances: string
-  totalBonus: string
-  grossSalary: string
-  socialInsurance: string
-  healthInsurance: string
-  unemploymentInsurance: string
-  personalIncomeTax: string
-  totalDeductions: string
-  netSalary: string
-  processedAt: string | null
-  createdAt: string
-  bonusDetails?: BonusDetail[]
-  employee: {
-    id: string
-    employeeCode: string
-    fullName: string
-    department: { name: string } | null
-    position: { name: string } | null
-    allowances?: AllowanceDetail[]
-  }
-}
-
-interface PayrollResponse {
-  data: Payroll[]
-  meta: {
-    total: number
-    page: number
-    limit: number
-    totalPages: number
-  }
-}
-
-const statusLabels: Record<string, { label: string; variant: 'default' | 'secondary' | 'outline' }> = {
-  DRAFT: { label: 'Nháp', variant: 'secondary' },
-  CONFIRMED: { label: 'Đã xác nhận', variant: 'outline' },
-  PAID: { label: 'Đã thanh toán', variant: 'default' },
-}
-
-function formatCurrency(value: string | number): string {
-  const num = typeof value === 'string' ? parseFloat(value) : value
-  return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(num)
-}
-
-const bonusTypeLabels: Record<string, string> = {
-  MONTHLY: 'Hàng tháng',
-  QUARTERLY: 'Quý',
-  ANNUAL: 'Năm',
-  TET: 'Tết',
-  PROJECT: 'Dự án',
-  PERFORMANCE: 'Hiệu suất',
-  OTHER: 'Khác',
-}
-
-const allowanceTypeLabels: Record<string, string> = {
-  lunch: 'Ăn trưa',
-  transport: 'Đi lại',
-  phone: 'Điện thoại',
-  housing: 'Nhà ở',
-}
+const statusLabels = payrollStatusLabels
 
 const currentYear = new Date().getFullYear()
 const currentMonth = new Date().getMonth() + 1
