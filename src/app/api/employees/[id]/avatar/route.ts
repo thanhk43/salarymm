@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { writeFile } from 'fs/promises'
+import { writeFile, mkdir } from 'fs/promises'
 import path from 'path'
+import crypto from 'crypto'
 
 import { prisma } from '@/lib/prisma'
 
@@ -33,9 +34,13 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
       return NextResponse.json({ error: 'File không được vượt quá 2MB' }, { status: 400 })
     }
 
-    const ext = file.name.split('.').pop() || 'jpg'
-    const filename = `${id}.${ext}`
+    const allowedExtensions = ['jpg', 'jpeg', 'png', 'webp']
+    const rawExt = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z]/g, '')
+    const ext = allowedExtensions.includes(rawExt) ? rawExt : 'jpg'
+    const uniqueId = crypto.randomBytes(8).toString('hex')
+    const filename = `${id}-${uniqueId}.${ext}`
     const uploadDir = path.join(process.cwd(), 'public', 'uploads', 'avatars')
+    await mkdir(uploadDir, { recursive: true })
     const filePath = path.join(uploadDir, filename)
 
     const bytes = await file.arrayBuffer()

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
+import crypto from 'crypto'
 import bcrypt from 'bcryptjs'
 import { UserRole, EmployeeStatus } from '@prisma/client'
 
@@ -124,16 +125,18 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: 'Email đã có tài khoản' }, { status: 400 })
       }
 
-      const defaultPassword = await bcrypt.hash('employee123', 10)
+      const randomPassword = crypto.randomBytes(12).toString('base64url')
+      const hashedPassword = await bcrypt.hash(randomPassword, 10)
       const user = await prisma.user.create({
         data: {
           email: validatedData.email,
-          password: defaultPassword,
+          password: hashedPassword,
           name: validatedData.fullName,
           role: UserRole.EMPLOYEE,
         },
       })
       userId = user.id
+      console.log(`Account created for ${validatedData.email} with temporary password: ${randomPassword}`)
     }
 
     // Create employee

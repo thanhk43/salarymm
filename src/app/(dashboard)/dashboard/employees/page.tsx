@@ -11,6 +11,8 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { formatCurrency } from '@/lib/format'
+import type { Department, Position, Employee, PaginatedResponse } from '@/types'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import {
@@ -32,40 +34,7 @@ import {
 } from '@/components/ui/select'
 import { Checkbox } from '@/components/ui/checkbox'
 
-interface Department {
-  id: string
-  code: string
-  name: string
-}
-
-interface Position {
-  id: string
-  name: string
-  baseSalary: string
-}
-
-interface Employee {
-  id: string
-  employeeCode: string
-  fullName: string
-  email: string
-  phone: string | null
-  status: 'ACTIVE' | 'INACTIVE'
-  startDate: string
-  department: Department | null
-  position: Position | null
-  salaryStructures: { baseSalary: string }[]
-}
-
-interface EmployeeResponse {
-  data: Employee[]
-  meta: {
-    total: number
-    page: number
-    limit: number
-    totalPages: number
-  }
-}
+type EmployeeResponse = PaginatedResponse<Employee>
 
 const employeeSchema = z.object({
   employeeCode: z.string().min(1, 'Mã nhân viên không được để trống'),
@@ -85,15 +54,6 @@ const employeeSchema = z.object({
 })
 
 type EmployeeFormData = z.infer<typeof employeeSchema>
-
-function formatCurrency(value: string | number): string {
-  const num = typeof value === 'string' ? parseFloat(value) : value
-  return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(num)
-}
-
-function formatDate(dateString: string): string {
-  return new Date(dateString).toLocaleDateString('vi-VN')
-}
 
 export default function EmployeesPage() {
   const router = useRouter()
@@ -162,8 +122,8 @@ export default function EmployeesPage() {
         page: currentPage.toString(),
         limit: '10',
         ...(searchQuery && { search: searchQuery }),
-        ...(filterDepartment && { departmentId: filterDepartment }),
-        ...(filterStatus && { status: filterStatus }),
+        ...(filterDepartment && filterDepartment !== 'all' && { departmentId: filterDepartment }),
+        ...(filterStatus && filterStatus !== 'all' && { status: filterStatus }),
       })
 
       const response = await fetch(`/api/employees?${params}`)
